@@ -26,7 +26,7 @@ let WEDDING_CONFIG = null;
                 config?.content?.scripture?.quote,
                 config?.content?.program,
                 config?.content?.profiles,
-                config?.content?.loveStory?.milestones,
+                // config?.content?.loveStory?.milestones, // Optional - love story section can be hidden
                 config?.content?.gallery?.images,
                 config?.content?.directions,
                 config?.content?.dressCode?.palette,
@@ -135,10 +135,14 @@ let WEDDING_CONFIG = null;
             document.getElementById('cfgBridePhoto').value = WEDDING_CONFIG.content.profiles.bridePhoto;
             document.getElementById('cfgGroomBio').value = WEDDING_CONFIG.content.profiles.groomBio;
             document.getElementById('cfgBrideBio').value = WEDDING_CONFIG.content.profiles.brideBio;
-            document.getElementById('cfgLoveTitle').value = WEDDING_CONFIG.content.loveStory.title;
-            document.getElementById('cfgLoveSubtitle').value = WEDDING_CONFIG.content.loveStory.subtitle;
-            document.getElementById('cfgLoveIntro').value = WEDDING_CONFIG.content.loveStory.intro;
-            document.getElementById('cfgLoveMilestones').value = WEDDING_CONFIG.content.loveStory.milestones.map(m => `${m.date} | ${m.title} | ${m.description}`).join('\n');
+            const cfgLoveTitle = document.getElementById('cfgLoveTitle');
+            const cfgLoveSubtitle = document.getElementById('cfgLoveSubtitle');
+            const cfgLoveIntro = document.getElementById('cfgLoveIntro');
+            const cfgLoveMilestones = document.getElementById('cfgLoveMilestones');
+            if (cfgLoveTitle) cfgLoveTitle.value = WEDDING_CONFIG.content.loveStory.title;
+            if (cfgLoveSubtitle) cfgLoveSubtitle.value = WEDDING_CONFIG.content.loveStory.subtitle;
+            if (cfgLoveIntro) cfgLoveIntro.value = WEDDING_CONFIG.content.loveStory.intro;
+            if (cfgLoveMilestones) cfgLoveMilestones.value = WEDDING_CONFIG.content.loveStory.milestones.map(m => `${m.date} | ${m.title} | ${m.description}`).join('\n');
             document.getElementById('cfgGalleryTitle').value = WEDDING_CONFIG.content.gallery.title;
             document.getElementById('cfgGallerySubtitle').value = WEDDING_CONFIG.content.gallery.subtitle;
             document.getElementById('cfgGalleryImages').value = WEDDING_CONFIG.content.gallery.images.join('\n');
@@ -147,7 +151,8 @@ let WEDDING_CONFIG = null;
             document.getElementById('cfgDirectionsNote').value = WEDDING_CONFIG.content.directions.note;
             // Feature toggles
             document.getElementById('tglCouple').checked = WEDDING_CONFIG.features.showCoupleCards;
-            document.getElementById('tglLoveStory').checked = WEDDING_CONFIG.features.showLoveStory;
+            const tglLoveStory = document.getElementById('tglLoveStory');
+            if (tglLoveStory) tglLoveStory.checked = WEDDING_CONFIG.features.showLoveStory;
             document.getElementById('tglGallery').checked = WEDDING_CONFIG.features.showGallery;
             document.getElementById('tglDirections').checked = WEDDING_CONFIG.features.showDirections;
             document.getElementById('tglProgram').checked = WEDDING_CONFIG.features.showProgram;
@@ -209,13 +214,19 @@ let WEDDING_CONFIG = null;
             WEDDING_CONFIG.content.profiles.bridePhoto = document.getElementById('cfgBridePhoto').value.trim();
             WEDDING_CONFIG.content.profiles.groomBio = document.getElementById('cfgGroomBio').value;
             WEDDING_CONFIG.content.profiles.brideBio = document.getElementById('cfgBrideBio').value;
-            WEDDING_CONFIG.content.loveStory.title = document.getElementById('cfgLoveTitle').value;
-            WEDDING_CONFIG.content.loveStory.subtitle = document.getElementById('cfgLoveSubtitle').value;
-            WEDDING_CONFIG.content.loveStory.intro = document.getElementById('cfgLoveIntro').value;
-            WEDDING_CONFIG.content.loveStory.milestones = document.getElementById('cfgLoveMilestones').value.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-                const [date, title, ...description] = line.split('|').map(part => part.trim());
-                return date && title && description.join(' | ') ? { date, title, description: description.join(' | ') } : null;
-            }).filter(Boolean);
+            const cfgLoveTitle = document.getElementById('cfgLoveTitle');
+            const cfgLoveSubtitle = document.getElementById('cfgLoveSubtitle');
+            const cfgLoveIntro = document.getElementById('cfgLoveIntro');
+            const cfgLoveMilestones = document.getElementById('cfgLoveMilestones');
+            if (cfgLoveTitle) WEDDING_CONFIG.content.loveStory.title = cfgLoveTitle.value;
+            if (cfgLoveSubtitle) WEDDING_CONFIG.content.loveStory.subtitle = cfgLoveSubtitle.value;
+            if (cfgLoveIntro) WEDDING_CONFIG.content.loveStory.intro = cfgLoveIntro.value;
+            if (cfgLoveMilestones) {
+                WEDDING_CONFIG.content.loveStory.milestones = cfgLoveMilestones.value.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+                    const [date, title, ...description] = line.split('|').map(part => part.trim());
+                    return date && title && description.join(' | ') ? { date, title, description: description.join(' | ') } : null;
+                }).filter(Boolean);
+            }
             WEDDING_CONFIG.content.gallery.title = document.getElementById('cfgGalleryTitle').value;
             WEDDING_CONFIG.content.gallery.subtitle = document.getElementById('cfgGallerySubtitle').value;
             WEDDING_CONFIG.content.gallery.images = document.getElementById('cfgGalleryImages').value.split('\n').map(url => url.trim()).filter(Boolean);
@@ -267,10 +278,14 @@ let WEDDING_CONFIG = null;
             setProfilePhoto('bridePhoto', 'bridePhotoPlaceholder', WEDDING_CONFIG.content.profiles.bridePhoto);
 
             // Render love story, gallery and directions
-            document.getElementById('loveStoryTitle').innerText = WEDDING_CONFIG.content.loveStory.title;
-            document.getElementById('loveStorySubtitle').innerText = WEDDING_CONFIG.content.loveStory.subtitle;
-            document.getElementById('loveStoryIntro').innerText = WEDDING_CONFIG.content.loveStory.intro;
-            renderLoveStory();
+            const loveStoryTitle = document.getElementById('loveStoryTitle');
+            const loveStorySubtitle = document.getElementById('loveStorySubtitle');
+            const loveStoryIntro = document.getElementById('loveStoryIntro');
+            const loveStoryTimeline = document.getElementById('loveStoryTimeline');
+            if (loveStoryTitle) loveStoryTitle.innerText = WEDDING_CONFIG.content.loveStory.title;
+            if (loveStorySubtitle) loveStorySubtitle.innerText = WEDDING_CONFIG.content.loveStory.subtitle;
+            if (loveStoryIntro) loveStoryIntro.innerText = WEDDING_CONFIG.content.loveStory.intro;
+            if (loveStoryTimeline) renderLoveStory();
             document.getElementById('galleryTitle').innerText = WEDDING_CONFIG.content.gallery.title;
             document.getElementById('gallerySubtitle').innerText = WEDDING_CONFIG.content.gallery.subtitle;
             renderPhotoGallery();
@@ -868,7 +883,8 @@ async function handleRSVP(e) {
                 document.getElementById('calendarBtn').style.display = 'none';
             }
             document.getElementById('tglCouple').checked = WEDDING_CONFIG.features.showCoupleCards;
-            document.getElementById('tglLoveStory').checked = WEDDING_CONFIG.features.showLoveStory;
+            const tglLoveStory = document.getElementById('tglLoveStory');
+            if (tglLoveStory) tglLoveStory.checked = WEDDING_CONFIG.features.showLoveStory;
             document.getElementById('tglGallery').checked = WEDDING_CONFIG.features.showGallery;
             document.getElementById('tglDirections').checked = WEDDING_CONFIG.features.showDirections;
             document.getElementById('tglProgram').checked = WEDDING_CONFIG.features.showProgram;
